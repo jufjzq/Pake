@@ -53,6 +53,14 @@ on:
         required: false
         type: boolean
         default: false
+      hide_on_close:
+        description: "Hide window on close instead of exiting"
+        required: false
+        type: choice
+        options:
+          - "true"
+          - "false"
+        default: "true"
       new_window:
         description: "Allow sites to open new windows"
         required: false
@@ -112,6 +120,7 @@ jobs:
           INPUT_APP_VERSION: ${{ inputs.app_version }}
           INPUT_FULLSCREEN: ${{ inputs.fullscreen }}
           INPUT_HIDE_TITLE_BAR: ${{ inputs.hide_title_bar }}
+          INPUT_HIDE_ON_CLOSE: ${{ inputs.hide_on_close }}
           INPUT_NEW_WINDOW: ${{ inputs.new_window }}
           INPUT_MULTI_ARCH: ${{ inputs.multi_arch }}
           INPUT_TARGETS: ${{ inputs.targets }}
@@ -150,6 +159,10 @@ jobs:
             ARGS+=("--hide-title-bar")
           fi
 
+          if [ "$INPUT_HIDE_ON_CLOSE" = "true" ]; then
+            ARGS+=("--hide-on-close" "true")
+          fi
+
           if [ "$INPUT_NEW_WINDOW" == "true" ]; then
             ARGS+=("--new-window")
           fi
@@ -182,6 +195,7 @@ jobs:
           INPUT_APP_VERSION: ${{ inputs.app_version }}
           INPUT_FULLSCREEN: ${{ inputs.fullscreen }}
           INPUT_HIDE_TITLE_BAR: ${{ inputs.hide_title_bar }}
+          INPUT_HIDE_ON_CLOSE: ${{ inputs.hide_on_close }}
           INPUT_NEW_WINDOW: ${{ inputs.new_window }}
           INPUT_MULTI_ARCH: ${{ inputs.multi_arch }}
           INPUT_TARGETS: ${{ inputs.targets }}
@@ -219,6 +233,10 @@ jobs:
 
           if ($env:INPUT_HIDE_TITLE_BAR -eq "true") {
             $args += "--hide-title-bar"
+          }
+
+          if ($env:INPUT_HIDE_ON_CLOSE -eq "true") {
+            $args += "--hide-on-close", "true"
           }
 
           if ($env:INPUT_NEW_WINDOW -eq "true") {
