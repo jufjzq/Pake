@@ -7,74 +7,62 @@ env:
 on:
   workflow_dispatch:
     inputs:
-      platform:
-        description: "Platform"
-        required: true
-        default: "macos-latest"
-        type: choice
-        options:
-          - "windows-latest"
-          - "macos-latest"
-          - "ubuntu-24.04"
-      url:
-        description: "Website URL"
-        required: true
-      name:
-        description: "App name (lowercase for Linux)"
-        required: true
-      icon:
-        description: "Icon URL, auto-fetch if empty"
-        required: false
-      width:
-        description: "Window width (px)"
-        required: false
-        default: "1200"
-      height:
-        description: "Window height (px)"
-        required: false
-        default: "780"
-      min_width:
-        description: "Minimum window width (px)"
-        required: false
-      min_height:
-        description: "Minimum window height (px)"
-        required: false
-      app_version:
-        description: "App version"
-        required: false
-        default: "1.0.0"
-      fullscreen:
-        description: "Start in fullscreen mode"
-        required: false
-        type: boolean
-        default: false
-      hide_title_bar:
-        description: "Hide title bar (macOS only)"
-        required: false
-        type: boolean
-        default: false
-      hide_on_close:
-        description: "Hide window on close instead of exiting"
-        required: false
-        type: choice
-        options:
-          - "true"
-          - "false"
-        default: "true"
-      new_window:
-        description: "Allow sites to open new windows"
-        required: false
-        type: boolean
-        default: false
-      multi_arch:
-        description: "Universal binary (macOS only)"
-        required: false
-        type: boolean
-        default: false
-      targets:
-        description: "Package formats (comma-separated: deb,appimage,rpm,zst)"
-        required: false
-        default: "deb"
+      platform: {description: "Platform", required: true, default: "macos-latest", type: choice, options: ["windows-latest", "macos-latest", "ubuntu-24.04"]}
+      url: {description: "Website URL or local HTML/dir", required: true}
+      name: {description: "App name, lowercase on Linux", required: true}
+      icon: {description: "图标 URL 或仓库内路径，留空自动抓取网站图标", required: false}
+      identifier: {description: "Bundle ID，如 com.example.app，留空自动生成", required: false}
+      width: {description: "窗口宽度", required: false, default: "1200"}
+      height: {description: "窗口高度", required: false, default: "780"}
+      min_width: {description: "窗口最小宽度", required: false}
+      min_height: {description: "窗口最小高度", required: false}
+      zoom: {description: "初始缩放，50-200 的整数", required: false}
+      app_version: {description: "应用版本号", required: false, default: "1.0.0"}
+      title: {description: "窗口标题，与 name 分离时使用", required: false}
+      installer_language: {description: "安装包语言，如 zh-CN", required: false}
+      fullscreen: {description: "启动即全屏", required: false, type: boolean, default: false}
+      maximize: {description: "启动即最大化", required: false, type: boolean, default: false}
+      always_on_top: {description: "窗口置顶", required: false, type: boolean, default: false}
+      hide_title_bar: {description: "隐藏标题栏，仅 macOS", required: false, type: boolean, default: false}
+      navigation_buttons: {description: "标题栏显示前进后退，仅 macOS", required: false, type: boolean, default: false}
+      hide_window_decorations: {description: "隐藏原生窗口装饰，仅 Windows/Linux", required: false, type: boolean, default: false}
+      dark_mode: {description: "强制暗色模式", required: false, type: boolean, default: false}
+      multi_arch: {description: "macOS 通用二进制 Intel+ARM", required: false, type: boolean, default: false}
+      hide_on_close: {description: "关闭行为：platform-default 不传，true 隐藏，false 退出", required: false, type: choice, options: ["platform-default", "true", "false"], default: "platform-default"}
+      incognito: {description: "隐身模式启动", required: false, type: boolean, default: false}
+      multi_instance: {description: "允许多个实例并行", required: false, type: boolean, default: false}
+      multi_window: {description: "单实例内允许多窗口", required: false, type: boolean, default: false}
+      start_to_tray: {description: "启动即最小化到托盘，需配合 show_system_tray", required: false, type: boolean, default: false}
+      show_system_tray: {description: "显示系统托盘图标", required: false, type: boolean, default: false}
+      system_tray_icon: {description: "自定义托盘图标路径", required: false}
+      activation_shortcut: {description: "唤出应用的快捷键，如 CmdOrCtrl+Shift+P", required: false}
+      new_window: {description: "允许站点打开新窗口，OAuth 或新标签", required: false, type: boolean, default: false}
+      force_internal_navigation: {description: "所有链接留在应用内", required: false, type: boolean, default: false}
+      internal_url_regex: {description: "视为站内的 URL 正则", required: false}
+      safe_domain: {description: "站内域名白名单，逗号分隔", required: false}
+      no_restore_last_url: {description: "不恢复上次网址，每次打开打包首页", required: false, type: boolean, default: false}
+      enable_find: {description: "启用页内查找 Cmd/Ctrl+F", required: false, type: boolean, default: false}
+      disabled_web_shortcuts: {description: "禁用网页快捷键", required: false, type: boolean, default: false}
+      user_agent: {description: "自定义 User-Agent", required: false}
+      wasm: {description: "启用 WebAssembly，Flutter Web 等", required: false, type: boolean, default: false}
+      password_autosave: {description: "Windows 原生密码保存提示", required: false, type: boolean, default: false}
+      ignore_certificate_errors: {description: "忽略证书错误，自签证书", required: false, type: boolean, default: false}
+      proxy_url: {description: "全局代理 http https socks5", required: false}
+      basic_auth: {description: "运行时弹出 HTTP Basic 认证，仅 macOS", required: false, type: boolean, default: false}
+      download_dir: {description: "应用下载目录，绝对路径或 ~/path", required: false}
+      inject: {description: "注入页面的本地 CSS/JS，逗号分隔", required: false}
+      use_local_file: {description: "以本地文件方式打包", required: false, type: boolean, default: false}
+      camera: {description: "请求摄像头权限，仅 macOS", required: false, type: boolean, default: false}
+      microphone: {description: "请求麦克风权限，仅 macOS", required: false, type: boolean, default: false}
+      targets: {description: "Linux 产物格式，逗号分隔 deb,appimage,rpm,zst", required: false, default: "deb"}
+      windows_toolchain: {description: "Windows 工具链 default/msvc/gnu", required: false, type: choice, options: ["default", "msvc", "gnu"], default: "default"}
+      config: {description: "读取仓库内 JSON 配置，如 pake.config.json", required: false}
+      debug: {description: "Debug 构建，产物更大更慢", required: false, type: boolean, default: false}
+      json: {description: "stdout 输出机器可读 JSON", required: false, type: boolean, default: false}
+      keep_binary: {description: "保留未打包的裸二进制", required: false, type: boolean, default: false}
+      no_bundle: {description: "只出裸二进制不出安装包，CI 下载会失败", required: false, type: boolean, default: false}
+      iterative_build: {description: "只出 app 不出 dmg/deb/msi，CI 下载会失败", required: false, type: boolean, default: false}
+      install: {description: "装进 /Applications 并删除产物，仅 macOS，CI 别开", required: false, type: boolean, default: false}
 
 # Builds an app on demand for anyone who runs it; it writes nothing.
 permissions:
@@ -86,6 +74,62 @@ jobs:
     runs-on: ${{ inputs.platform }}
     strategy:
       fail-fast: false
+    env:
+      INPUT_URL: ${{ inputs.url }}
+      INPUT_NAME: ${{ inputs.name }}
+      INPUT_ICON: ${{ inputs.icon }}
+      INPUT_IDENTIFIER: ${{ inputs.identifier }}
+      INPUT_WIDTH: ${{ inputs.width }}
+      INPUT_HEIGHT: ${{ inputs.height }}
+      INPUT_MIN_WIDTH: ${{ inputs.min_width }}
+      INPUT_MIN_HEIGHT: ${{ inputs.min_height }}
+      INPUT_ZOOM: ${{ inputs.zoom }}
+      INPUT_APP_VERSION: ${{ inputs.app_version }}
+      INPUT_TITLE: ${{ inputs.title }}
+      INPUT_INSTALLER_LANGUAGE: ${{ inputs.installer_language }}
+      INPUT_FULLSCREEN: ${{ inputs.fullscreen }}
+      INPUT_MAXIMIZE: ${{ inputs.maximize }}
+      INPUT_ALWAYS_ON_TOP: ${{ inputs.always_on_top }}
+      INPUT_HIDE_TITLE_BAR: ${{ inputs.hide_title_bar }}
+      INPUT_NAVIGATION_BUTTONS: ${{ inputs.navigation_buttons }}
+      INPUT_HIDE_WINDOW_DECORATIONS: ${{ inputs.hide_window_decorations }}
+      INPUT_DARK_MODE: ${{ inputs.dark_mode }}
+      INPUT_MULTI_ARCH: ${{ inputs.multi_arch }}
+      INPUT_HIDE_ON_CLOSE: ${{ inputs.hide_on_close }}
+      INPUT_INCOGNITO: ${{ inputs.incognito }}
+      INPUT_MULTI_INSTANCE: ${{ inputs.multi_instance }}
+      INPUT_MULTI_WINDOW: ${{ inputs.multi_window }}
+      INPUT_START_TO_TRAY: ${{ inputs.start_to_tray }}
+      INPUT_SHOW_SYSTEM_TRAY: ${{ inputs.show_system_tray }}
+      INPUT_SYSTEM_TRAY_ICON: ${{ inputs.system_tray_icon }}
+      INPUT_ACTIVATION_SHORTCUT: ${{ inputs.activation_shortcut }}
+      INPUT_NEW_WINDOW: ${{ inputs.new_window }}
+      INPUT_FORCE_INTERNAL_NAVIGATION: ${{ inputs.force_internal_navigation }}
+      INPUT_INTERNAL_URL_REGEX: ${{ inputs.internal_url_regex }}
+      INPUT_SAFE_DOMAIN: ${{ inputs.safe_domain }}
+      INPUT_NO_RESTORE_LAST_URL: ${{ inputs.no_restore_last_url }}
+      INPUT_ENABLE_FIND: ${{ inputs.enable_find }}
+      INPUT_DISABLED_WEB_SHORTCUTS: ${{ inputs.disabled_web_shortcuts }}
+      INPUT_USER_AGENT: ${{ inputs.user_agent }}
+      INPUT_WASM: ${{ inputs.wasm }}
+      INPUT_PASSWORD_AUTOSAVE: ${{ inputs.password_autosave }}
+      INPUT_IGNORE_CERTIFICATE_ERRORS: ${{ inputs.ignore_certificate_errors }}
+      INPUT_PROXY_URL: ${{ inputs.proxy_url }}
+      INPUT_BASIC_AUTH: ${{ inputs.basic_auth }}
+      INPUT_DOWNLOAD_DIR: ${{ inputs.download_dir }}
+      INPUT_INJECT: ${{ inputs.inject }}
+      INPUT_USE_LOCAL_FILE: ${{ inputs.use_local_file }}
+      INPUT_CAMERA: ${{ inputs.camera }}
+      INPUT_MICROPHONE: ${{ inputs.microphone }}
+      INPUT_TARGETS: ${{ inputs.targets }}
+      INPUT_WINDOWS_TOOLCHAIN: ${{ inputs.windows_toolchain }}
+      INPUT_CONFIG: ${{ inputs.config }}
+      INPUT_DEBUG: ${{ inputs.debug }}
+      INPUT_JSON: ${{ inputs.json }}
+      INPUT_KEEP_BINARY: ${{ inputs.keep_binary }}
+      INPUT_NO_BUNDLE: ${{ inputs.no_bundle }}
+      INPUT_ITERATIVE_BUILD: ${{ inputs.iterative_build }}
+      INPUT_INSTALL: ${{ inputs.install }}
 
     steps:
       - name: Checkout repository
@@ -109,72 +153,72 @@ jobs:
         if: runner.os != 'Windows'
         timeout-minutes: 25
         shell: bash
-        env:
-          INPUT_URL: ${{ inputs.url }}
-          INPUT_NAME: ${{ inputs.name }}
-          INPUT_ICON: ${{ inputs.icon }}
-          INPUT_WIDTH: ${{ inputs.width }}
-          INPUT_HEIGHT: ${{ inputs.height }}
-          INPUT_MIN_WIDTH: ${{ inputs.min_width }}
-          INPUT_MIN_HEIGHT: ${{ inputs.min_height }}
-          INPUT_APP_VERSION: ${{ inputs.app_version }}
-          INPUT_FULLSCREEN: ${{ inputs.fullscreen }}
-          INPUT_HIDE_TITLE_BAR: ${{ inputs.hide_title_bar }}
-          INPUT_HIDE_ON_CLOSE: ${{ inputs.hide_on_close }}
-          INPUT_NEW_WINDOW: ${{ inputs.new_window }}
-          INPUT_MULTI_ARCH: ${{ inputs.multi_arch }}
-          INPUT_TARGETS: ${{ inputs.targets }}
         run: |
           ARGS=("$INPUT_URL" "--name" "$INPUT_NAME")
 
-          if [ -n "$INPUT_ICON" ]; then
-            ARGS+=("--icon" "$INPUT_ICON")
-          fi
+          # 基础
+          if [ -n "$INPUT_ICON" ]; then ARGS+=("--icon" "$INPUT_ICON"); fi
+          if [ -n "$INPUT_IDENTIFIER" ]; then ARGS+=("--identifier" "$INPUT_IDENTIFIER"); fi
+          if [ -n "$INPUT_WIDTH" ]; then ARGS+=("--width" "$INPUT_WIDTH"); fi
+          if [ -n "$INPUT_HEIGHT" ]; then ARGS+=("--height" "$INPUT_HEIGHT"); fi
+          if [ -n "$INPUT_MIN_WIDTH" ]; then ARGS+=("--min-width" "$INPUT_MIN_WIDTH"); fi
+          if [ -n "$INPUT_MIN_HEIGHT" ]; then ARGS+=("--min-height" "$INPUT_MIN_HEIGHT"); fi
+          if [ -n "$INPUT_ZOOM" ]; then ARGS+=("--zoom" "$INPUT_ZOOM"); fi
+          if [ -n "$INPUT_APP_VERSION" ]; then ARGS+=("--app-version" "$INPUT_APP_VERSION"); fi
+          if [ -n "$INPUT_TITLE" ]; then ARGS+=("--title" "$INPUT_TITLE"); fi
+          if [ -n "$INPUT_INSTALLER_LANGUAGE" ]; then ARGS+=("--installer-language" "$INPUT_INSTALLER_LANGUAGE"); fi
 
-          if [ -n "$INPUT_WIDTH" ]; then
-            ARGS+=("--width" "$INPUT_WIDTH")
-          fi
+          # 窗口外观
+          if [ "$INPUT_FULLSCREEN" == "true" ]; then ARGS+=("--fullscreen"); fi
+          if [ "$INPUT_MAXIMIZE" == "true" ]; then ARGS+=("--maximize"); fi
+          if [ "$INPUT_ALWAYS_ON_TOP" == "true" ]; then ARGS+=("--always-on-top"); fi
+          if [ "$INPUT_HIDE_TITLE_BAR" == "true" ]; then ARGS+=("--hide-title-bar"); fi
+          if [ "$INPUT_NAVIGATION_BUTTONS" == "true" ]; then ARGS+=("--navigation-buttons"); fi
+          if [ "$INPUT_HIDE_WINDOW_DECORATIONS" == "true" ]; then ARGS+=("--hide-window-decorations"); fi
+          if [ "$INPUT_DARK_MODE" == "true" ]; then ARGS+=("--dark-mode"); fi
+          if [ "$INPUT_MULTI_ARCH" == "true" ]; then ARGS+=("--multi-arch"); fi
 
-          if [ -n "$INPUT_HEIGHT" ]; then
-            ARGS+=("--height" "$INPUT_HEIGHT")
+          # 窗口与行为
+          if [ "$INPUT_HIDE_ON_CLOSE" == "true" ]; then ARGS+=("--hide-on-close")
+          elif [ "$INPUT_HIDE_ON_CLOSE" == "false" ]; then ARGS+=("--hide-on-close=false")
           fi
+          if [ "$INPUT_INCOGNITO" == "true" ]; then ARGS+=("--incognito"); fi
+          if [ "$INPUT_MULTI_INSTANCE" == "true" ]; then ARGS+=("--multi-instance"); fi
+          if [ "$INPUT_MULTI_WINDOW" == "true" ]; then ARGS+=("--multi-window"); fi
+          if [ "$INPUT_START_TO_TRAY" == "true" ]; then ARGS+=("--start-to-tray"); fi
+          if [ "$INPUT_SHOW_SYSTEM_TRAY" == "true" ]; then ARGS+=("--show-system-tray"); fi
+          if [ -n "$INPUT_SYSTEM_TRAY_ICON" ]; then ARGS+=("--system-tray-icon" "$INPUT_SYSTEM_TRAY_ICON"); fi
+          if [ -n "$INPUT_ACTIVATION_SHORTCUT" ]; then ARGS+=("--activation-shortcut" "$INPUT_ACTIVATION_SHORTCUT"); fi
+          if [ "$INPUT_NEW_WINDOW" == "true" ]; then ARGS+=("--new-window"); fi
+          if [ "$INPUT_FORCE_INTERNAL_NAVIGATION" == "true" ]; then ARGS+=("--force-internal-navigation"); fi
+          if [ -n "$INPUT_INTERNAL_URL_REGEX" ]; then ARGS+=("--internal-url-regex" "$INPUT_INTERNAL_URL_REGEX"); fi
+          if [ -n "$INPUT_SAFE_DOMAIN" ]; then ARGS+=("--safe-domain" "$INPUT_SAFE_DOMAIN"); fi
+          if [ "$INPUT_NO_RESTORE_LAST_URL" == "true" ]; then ARGS+=("--no-restore-last-url"); fi
+          if [ "$INPUT_ENABLE_FIND" == "true" ]; then ARGS+=("--enable-find"); fi
+          if [ "$INPUT_DISABLED_WEB_SHORTCUTS" == "true" ]; then ARGS+=("--disabled-web-shortcuts"); fi
+          if [ -n "$INPUT_USER_AGENT" ]; then ARGS+=("--user-agent" "$INPUT_USER_AGENT"); fi
+          if [ "$INPUT_WASM" == "true" ]; then ARGS+=("--wasm"); fi
+          if [ "$INPUT_PASSWORD_AUTOSAVE" == "true" ]; then ARGS+=("--password-autosave"); fi
+          if [ "$INPUT_IGNORE_CERTIFICATE_ERRORS" == "true" ]; then ARGS+=("--ignore-certificate-errors"); fi
+          if [ -n "$INPUT_PROXY_URL" ]; then ARGS+=("--proxy-url" "$INPUT_PROXY_URL"); fi
+          if [ "$INPUT_BASIC_AUTH" == "true" ]; then ARGS+=("--basic-auth"); fi
+          if [ -n "$INPUT_DOWNLOAD_DIR" ]; then ARGS+=("--download-dir" "$INPUT_DOWNLOAD_DIR"); fi
+          if [ -n "$INPUT_INJECT" ]; then ARGS+=("--inject" "$INPUT_INJECT"); fi
+          if [ "$INPUT_USE_LOCAL_FILE" == "true" ]; then ARGS+=("--use-local-file"); fi
 
-          if [ -n "$INPUT_MIN_WIDTH" ]; then
-            ARGS+=("--min-width" "$INPUT_MIN_WIDTH")
-          fi
+          # 权限与网络
+          if [ "$INPUT_CAMERA" == "true" ]; then ARGS+=("--camera"); fi
+          if [ "$INPUT_MICROPHONE" == "true" ]; then ARGS+=("--microphone"); fi
 
-          if [ -n "$INPUT_MIN_HEIGHT" ]; then
-            ARGS+=("--min-height" "$INPUT_MIN_HEIGHT")
-          fi
-
-          if [ -n "$INPUT_APP_VERSION" ]; then
-            ARGS+=("--app-version" "$INPUT_APP_VERSION")
-          fi
-
-          if [ "$INPUT_FULLSCREEN" == "true" ]; then
-            ARGS+=("--fullscreen")
-          fi
-
-          if [ "$INPUT_HIDE_TITLE_BAR" == "true" ]; then
-            ARGS+=("--hide-title-bar")
-          fi
-
-          if [ "$INPUT_HIDE_ON_CLOSE" = "true" ]; then
-            ARGS+=("--hide-on-close" "true")
-          fi
-
-          if [ "$INPUT_NEW_WINDOW" == "true" ]; then
-            ARGS+=("--new-window")
-          fi
-
-          if [ "$INPUT_MULTI_ARCH" == "true" ]; then
-            ARGS+=("--multi-arch")
-          fi
-
-          if [ -n "$INPUT_TARGETS" ] && [ "$RUNNER_OS" == "Linux" ]; then
-            ARGS+=("--targets" "$INPUT_TARGETS")
-          fi
-
+          # 构建与产物
+          if [ -n "$INPUT_TARGETS" ] && [ "$RUNNER_OS" == "Linux" ]; then ARGS+=("--targets" "$INPUT_TARGETS"); fi
+          if [ -n "$INPUT_CONFIG" ]; then ARGS+=("--config" "$INPUT_CONFIG"); fi
+          if [ "$INPUT_DEBUG" == "true" ]; then ARGS+=("--debug"); fi
+          if [ "$INPUT_JSON" == "true" ]; then ARGS+=("--json"); fi
+          if [ "$INPUT_KEEP_BINARY" == "true" ]; then ARGS+=("--keep-binary"); fi
+          if [ "$INPUT_NO_BUNDLE" == "true" ]; then ARGS+=("--no-bundle"); fi
+          if [ "$INPUT_ITERATIVE_BUILD" == "true" ]; then ARGS+=("--iterative-build"); fi
+          if [ "$INPUT_INSTALL" == "true" ]; then ARGS+=("--install"); fi
           printf 'Running: node dist/cli.js'
           printf ' %q' "${ARGS[@]}"
           printf '\n'
@@ -184,65 +228,72 @@ jobs:
         if: runner.os == 'Windows'
         timeout-minutes: 25
         shell: pwsh
-        env:
-          INPUT_URL: ${{ inputs.url }}
-          INPUT_NAME: ${{ inputs.name }}
-          INPUT_ICON: ${{ inputs.icon }}
-          INPUT_WIDTH: ${{ inputs.width }}
-          INPUT_HEIGHT: ${{ inputs.height }}
-          INPUT_MIN_WIDTH: ${{ inputs.min_width }}
-          INPUT_MIN_HEIGHT: ${{ inputs.min_height }}
-          INPUT_APP_VERSION: ${{ inputs.app_version }}
-          INPUT_FULLSCREEN: ${{ inputs.fullscreen }}
-          INPUT_HIDE_TITLE_BAR: ${{ inputs.hide_title_bar }}
-          INPUT_HIDE_ON_CLOSE: ${{ inputs.hide_on_close }}
-          INPUT_NEW_WINDOW: ${{ inputs.new_window }}
-          INPUT_MULTI_ARCH: ${{ inputs.multi_arch }}
-          INPUT_TARGETS: ${{ inputs.targets }}
         run: |
           $args = $env:INPUT_URL, "--name", $env:INPUT_NAME
 
-          # Empty environment variables are unset on Windows, so test for null too.
-          if (-not [string]::IsNullOrEmpty($env:INPUT_ICON)) {
-            $args += "--icon", $env:INPUT_ICON
-          }
+          # 基础
+          if (-not [string]::IsNullOrEmpty($env:INPUT_ICON)) { $args += "--icon", $env:INPUT_ICON }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_IDENTIFIER)) { $args += "--identifier", $env:INPUT_IDENTIFIER }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_WIDTH)) { $args += "--width", $env:INPUT_WIDTH }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_HEIGHT)) { $args += "--height", $env:INPUT_HEIGHT }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_MIN_WIDTH)) { $args += "--min-width", $env:INPUT_MIN_WIDTH }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_MIN_HEIGHT)) { $args += "--min-height", $env:INPUT_MIN_HEIGHT }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_ZOOM)) { $args += "--zoom", $env:INPUT_ZOOM }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_APP_VERSION)) { $args += "--app-version", $env:INPUT_APP_VERSION }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_TITLE)) { $args += "--title", $env:INPUT_TITLE }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_INSTALLER_LANGUAGE)) { $args += "--installer-language", $env:INPUT_INSTALLER_LANGUAGE }
 
-          if (-not [string]::IsNullOrEmpty($env:INPUT_WIDTH)) {
-            $args += "--width", $env:INPUT_WIDTH
-          }
+          # 窗口外观
+          if ($env:INPUT_FULLSCREEN -eq "true") { $args += "--fullscreen" }
+          if ($env:INPUT_MAXIMIZE -eq "true") { $args += "--maximize" }
+          if ($env:INPUT_ALWAYS_ON_TOP -eq "true") { $args += "--always-on-top" }
+          if ($env:INPUT_HIDE_TITLE_BAR -eq "true") { $args += "--hide-title-bar" }
+          if ($env:INPUT_NAVIGATION_BUTTONS -eq "true") { $args += "--navigation-buttons" }
+          if ($env:INPUT_HIDE_WINDOW_DECORATIONS -eq "true") { $args += "--hide-window-decorations" }
+          if ($env:INPUT_DARK_MODE -eq "true") { $args += "--dark-mode" }
+          if ($env:INPUT_MULTI_ARCH -eq "true") { $args += "--multi-arch" }
 
-          if (-not [string]::IsNullOrEmpty($env:INPUT_HEIGHT)) {
-            $args += "--height", $env:INPUT_HEIGHT
-          }
+          # 窗口与行为
+          if ($env:INPUT_HIDE_ON_CLOSE -eq "true") { $args += "--hide-on-close" }
+          elseif ($env:INPUT_HIDE_ON_CLOSE -eq "false") { $args += "--hide-on-close=false" }
+          if ($env:INPUT_INCOGNITO -eq "true") { $args += "--incognito" }
+          if ($env:INPUT_MULTI_INSTANCE -eq "true") { $args += "--multi-instance" }
+          if ($env:INPUT_MULTI_WINDOW -eq "true") { $args += "--multi-window" }
+          if ($env:INPUT_START_TO_TRAY -eq "true") { $args += "--start-to-tray" }
+          if ($env:INPUT_SHOW_SYSTEM_TRAY -eq "true") { $args += "--show-system-tray" }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_SYSTEM_TRAY_ICON)) { $args += "--system-tray-icon", $env:INPUT_SYSTEM_TRAY_ICON }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_ACTIVATION_SHORTCUT)) { $args += "--activation-shortcut", $env:INPUT_ACTIVATION_SHORTCUT }
+          if ($env:INPUT_NEW_WINDOW -eq "true") { $args += "--new-window" }
+          if ($env:INPUT_FORCE_INTERNAL_NAVIGATION -eq "true") { $args += "--force-internal-navigation" }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_INTERNAL_URL_REGEX)) { $args += "--internal-url-regex", $env:INPUT_INTERNAL_URL_REGEX }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_SAFE_DOMAIN)) { $args += "--safe-domain", $env:INPUT_SAFE_DOMAIN }
+          if ($env:INPUT_NO_RESTORE_LAST_URL -eq "true") { $args += "--no-restore-last-url" }
+          if ($env:INPUT_ENABLE_FIND -eq "true") { $args += "--enable-find" }
+          if ($env:INPUT_DISABLED_WEB_SHORTCUTS -eq "true") { $args += "--disabled-web-shortcuts" }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_USER_AGENT)) { $args += "--user-agent", $env:INPUT_USER_AGENT }
+          if ($env:INPUT_WASM -eq "true") { $args += "--wasm" }
+          if ($env:INPUT_PASSWORD_AUTOSAVE -eq "true") { $args += "--password-autosave" }
+          if ($env:INPUT_IGNORE_CERTIFICATE_ERRORS -eq "true") { $args += "--ignore-certificate-errors" }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_PROXY_URL)) { $args += "--proxy-url", $env:INPUT_PROXY_URL }
+          if ($env:INPUT_BASIC_AUTH -eq "true") { $args += "--basic-auth" }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_DOWNLOAD_DIR)) { $args += "--download-dir", $env:INPUT_DOWNLOAD_DIR }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_INJECT)) { $args += "--inject", $env:INPUT_INJECT }
+          if ($env:INPUT_USE_LOCAL_FILE -eq "true") { $args += "--use-local-file" }
 
-          if (-not [string]::IsNullOrEmpty($env:INPUT_MIN_WIDTH)) {
-            $args += "--min-width", $env:INPUT_MIN_WIDTH
-          }
+          # 权限与网络
+          if ($env:INPUT_CAMERA -eq "true") { $args += "--camera" }
+          if ($env:INPUT_MICROPHONE -eq "true") { $args += "--microphone" }
 
-          if (-not [string]::IsNullOrEmpty($env:INPUT_MIN_HEIGHT)) {
-            $args += "--min-height", $env:INPUT_MIN_HEIGHT
-          }
-
-          if (-not [string]::IsNullOrEmpty($env:INPUT_APP_VERSION)) {
-            $args += "--app-version", $env:INPUT_APP_VERSION
-          }
-
-          if ($env:INPUT_FULLSCREEN -eq "true") {
-            $args += "--fullscreen"
-          }
-
-          if ($env:INPUT_HIDE_TITLE_BAR -eq "true") {
-            $args += "--hide-title-bar"
-          }
-
-          if ($env:INPUT_HIDE_ON_CLOSE -eq "true") {
-            $args += "--hide-on-close", "true"
-          }
-
-          if ($env:INPUT_NEW_WINDOW -eq "true") {
-            $args += "--new-window"
-          }
-
+          # 构建与产物
+          if (-not [string]::IsNullOrEmpty($env:INPUT_TARGETS)) { $args += "--targets", $env:INPUT_TARGETS }
+          if ($env:INPUT_WINDOWS_TOOLCHAIN -in "msvc", "gnu") { $args += "--windows-toolchain", $env:INPUT_WINDOWS_TOOLCHAIN }
+          if (-not [string]::IsNullOrEmpty($env:INPUT_CONFIG)) { $args += "--config", $env:INPUT_CONFIG }
+          if ($env:INPUT_DEBUG -eq "true") { $args += "--debug" }
+          if ($env:INPUT_JSON -eq "true") { $args += "--json" }
+          if ($env:INPUT_KEEP_BINARY -eq "true") { $args += "--keep-binary" }
+          if ($env:INPUT_NO_BUNDLE -eq "true") { $args += "--no-bundle" }
+          if ($env:INPUT_ITERATIVE_BUILD -eq "true") { $args += "--iterative-build" }
+          if ($env:INPUT_INSTALL -eq "true") { $args += "--install" }
           Write-Host "Running: node dist/cli.js $($args -join ' ')"
           node dist/cli.js $args
 
@@ -255,6 +306,7 @@ jobs:
           name: ${{ inputs.name }}-macOS
           path: ${{ inputs.name }}.dmg
           retention-days: 3
+          if-no-files-found: ignore
 
       # The CLI lowercases and hyphenates Linux names, so match packages by extension.
       - name: Upload DEB (Linux)
@@ -300,3 +352,4 @@ jobs:
           name: ${{ inputs.name }}-Windows
           path: ${{ inputs.name }}.msi
           retention-days: 3
+          if-no-files-found: ignore
